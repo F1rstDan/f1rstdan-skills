@@ -1,0 +1,29 @@
+{
+  "skill_name": "头脑风暴",
+  "evals": [
+    {
+      "id": 1,
+      "name": "用户认证系统设计",
+      "prompt": "我想做一个用户认证系统，用 React + Node.js。有什么好的方案？",
+      "expected_output": "应该询问用户具体需求（如技术栈确认、认证方式选择等），然后提供 2-3 种实现方案，最后输出详细设计方案到 docs/plans/ 目录",
+      "files": [],
+      "assertions": []
+    },
+    {
+      "id": 2,
+      "name": "数据库表结构设计",
+      "prompt": "我需要设计一个电商系统的数据库，有商品、订单、用户这几个模块。帮我设计一下表结构",
+      "expected_output": "应该逐个问题澄清需求，提供不同的数据库设计方案对比，然后输出完整的表结构设计文档",
+      "files": [],
+      "assertions": []
+    },
+    {
+      "id": 3,
+      "name": "API 接口设计",
+      "prompt": "想讨论一下一个博客系统的 API 设计，用 RESTful 还是 GraphQL 好？",
+      "expected_output": "应该比较 RESTful 和 GraphQL 的优缺点，根据场景给出推荐，然后设计具体的 API 接口",
+      "files": [],
+      "assertions": []
+    }
+  ]
+}

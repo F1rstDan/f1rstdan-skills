@@ -1,0 +1,4 @@
+interface:
+  display_name: "文档自动同步"
+  short_description: "自动提炼代码变更并同步到PRD与CHANGELOG"
+  default_prompt: "使用 $prd-syncer 根据最新代码变更更新 PRD 并写入 CHANGELOG.md。"

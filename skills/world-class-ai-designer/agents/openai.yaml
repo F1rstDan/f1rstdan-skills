@@ -1,0 +1,14 @@
+interface:
+  display_name: world class ai designer
+  short_description: 将 AI 从“能做界面”提升为“能做有明确设计身份、低 AI 痕迹、高完成度产品设计”的执行型设计 Skill。适用于网页、Landing
+    Page、App、Dashboard、交互原型、产品页面、营销页面、视觉化产品体验等设计与前端实现任务。核心流程：Discover（扩散）→ Define（建立设计身份）→
+    Deliver（减法与精修），并使用随机种子、激进设计 Brief、独立 Critic、图像/视频资产、去 AI 痕迹与人工文案校准。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

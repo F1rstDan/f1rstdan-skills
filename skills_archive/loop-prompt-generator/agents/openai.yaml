@@ -1,0 +1,7 @@
+interface:
+  display_name: "Loop Prompt Generator"
+  short_description: "Turn a short project brief into a rigorous self-iterating execution prompt."
+  default_prompt: "Turn this brief into one complete autonomous execution prompt with a concrete quality bar, real-output verification, fresh Builder/Critic loops, integration review, and evidence-based stopping conditions:"
+
+policy:
+  allow_implicit_invocation: true

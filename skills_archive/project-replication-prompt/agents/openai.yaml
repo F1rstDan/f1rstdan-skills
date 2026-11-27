@@ -1,0 +1,7 @@
+interface:
+  display_name: "项目复刻提示词"
+  short_description: "结合代码与讨论记录生成高还原度项目复刻提示词"
+  default_prompt: "Use $project-replication-prompt to generate a concise replication prompt for the current repo and save it to docs/项目复刻提示词.md."
+
+policy:
+  allow_implicit_invocation: true

@@ -9,11 +9,16 @@ function scan({key, after = [], wait = false}) {
     const who = document.getElementById(label)?.textContent.trim();
     const text = el.querySelector('.message-text')?.innerText.trim() || '';
     if (!text.startsWith(key)) continue;
-    if (who === '你') sent = true;
-    if (sent && who === '点子') replies.push({id:el.dataset.messageId,text});
+    if (who === '你') {
+      sent = true;
+      replies.length = 0;
+    }
+    if (who === '点子') replies.push({id:el.dataset.messageId,text});
   }
   if (wait) return replies.some(r => !after.includes(r.id + '\n' + r.text));
-  return {sent,replies};
+  // The outgoing row can disappear while Dot's matching replies remain visible.
+  // A reply with the unique full key also confirms delivery and prevents resends.
+  return {sent:sent || replies.length > 0,replies};
 }
 
 export async function relay(page, request, {url, send = false, timeout = 120000, after = []} = {}) {

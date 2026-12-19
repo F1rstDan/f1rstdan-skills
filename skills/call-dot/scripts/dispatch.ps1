@@ -6,6 +6,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $job = Get-Content -Raw -Encoding utf8 -LiteralPath $RequestFile | ConvertFrom-Json
 $r = $job.request
+if (@($r.attachments | Where-Object { $null -ne $_.path }).Count) {
+  throw 'CLI relay does not upload local attachments. Use a verified upload-capable communicator; do not send text only.'
+}
 if ($job.url -cnotmatch '^https://chatgpt\.com/dots/[a-zA-Z0-9_~-]+$' -or
     $r.batch -cnotmatch '^[A-Za-z0-9_-]{1,40}$' -or $r.seq -cnotmatch '^[A-Za-z0-9_-]{1,40}$') {throw 'Invalid job'}
 $space = "call-dot-$($r.batch)"
@@ -63,7 +66,7 @@ console.log('DOT_RESULT_'+JSON.stringify(result));
     if(!$report.sent -or !$report.terminal -or $last -notmatch '【(完成|失败|阻塞|需决策)】$'){
       throw "No confirmed terminal event. See $path.receipt.json. Resume read-only."
     }
-    $summary=[ordered]@{session=$sid;key=$report.key;elapsedMs=$report.elapsedMs;count=$report.replies.Count;result=$last}
+    $summary=[ordered]@{session=$sid;key=$report.key;elapsedMs=$report.elapsedMs;count=$report.replies.Count;result=$last;receipt="$path.receipt.json"}
     if($last.Length -gt 1600 -or $report.replies.Count -gt 2 -or $last -match '分段|第\s*\d+\s*段'){
       $summary.receipt="$path.receipt.json"
       if($last.Length -gt 1600){$summary.result=$last.Substring(0,600)+' … '+$last.Substring($last.Length-160)}

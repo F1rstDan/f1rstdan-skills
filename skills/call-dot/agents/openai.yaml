@@ -1,5 +1,5 @@
 interface:
   display_name: "call-dot"
-  short_description: "主控代理规划验收，点子调度执行，支持指定盲评模型与宿主子智能体"
+  short_description: "本机或点子子代理担任主脑，支持本机项目连接、原文附件转发与指定模型"
 policy:
   allow_implicit_invocation: false

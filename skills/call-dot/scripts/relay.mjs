@@ -13,7 +13,15 @@ function scan({key, after = [], wait = false}) {
       sent = true;
       replies.length = 0;
     }
-    if (who === '点子') replies.push({id:el.dataset.messageId,text});
+    if (who === '点子') {
+      // innerText loses image/file/link destinations; preserve them separately.
+      const artifacts = [...el.querySelectorAll('a[href],img[src],video[src],audio[src],source[src]')].map(node => ({
+        kind:node.tagName.toLowerCase(),
+        url:node.href || node.src,
+        label:node.getAttribute('alt') || node.textContent || ''
+      }));
+      replies.push({id:el.dataset.messageId,text,artifacts});
+    }
   }
   if (wait) return replies.some(r => !after.includes(r.id + '\n' + r.text));
   // The outgoing row can disappear while Dot's matching replies remain visible.
@@ -21,7 +29,7 @@ function scan({key, after = [], wait = false}) {
   return {sent:sent || replies.length > 0,replies};
 }
 
-export async function relay(page, request, {url, send = false, timeout = 120000, after = []} = {}) {
+export async function relay(page, request, {url, send = false, timeout = 120000, after = [], uploadedPaths = []} = {}) {
   if (typeof send !== 'boolean' || !Number.isFinite(timeout) || timeout <= 0 || !Array.isArray(after) || (send && after.length)) throw Error('检查等待和发送参数');
   const message = compose(request);
   const key = message.slice(0,message.indexOf(']') + 1);
@@ -30,6 +38,10 @@ export async function relay(page, request, {url, send = false, timeout = 120000,
       !snap.includes('打开 点子 的个人资料') || !snap.includes('textfield "消息"')) throw Error('点子目标未核实');
   const prior = await page.evaluate(scan,{key});
   if (send && !prior.sent) {
+    // The caller uploads and verifies files in the current draft before confirming paths.
+    // Paths in a text manifest alone are not attachments; never silently send without them.
+    const required = (request.attachments ?? []).filter(a => a.path !== undefined).map(a => a.path);
+    if (!Array.isArray(uploadedPaths) || required.some(path => !uploadedPaths.includes(path))) throw Error('本地附件尚未上传并核验，禁止发送纯文本任务');
     if (!await page.evaluate(()=>!!document.querySelector('.message-body[data-message-id]'))) throw Error('尚未加载消息');
     await page.click('loc=role:textbox[name="消息"]');
     if (await page.evaluate(()=>!!document.activeElement.innerText.trim())) throw Error('已有草稿');

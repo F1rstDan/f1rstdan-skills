@@ -1,3 +1,5 @@
 .DS_Store
 .trash/
 .local/
+skill-workspaces/
+**/evals/

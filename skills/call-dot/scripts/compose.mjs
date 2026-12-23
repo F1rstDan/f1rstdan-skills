@@ -38,6 +38,9 @@ export function compose({project, batch, seq, command, agent, body = '', playtes
   const create = command === 'SPAWN' || command === 'REVIEW';
   const forward = create || ['REUSE','MESSAGE','REWORK'].includes(command);
   if (forward !== Boolean(body.trim())) throw Error('检查任务正文与命令');
+  if (forward && /<skill>\s*\r?\n\s*<name>call-dot<\/name>\s*\r?\n\s*<path>[^\r\n]+<\/path>\s*\r?\n---\s*\r?\nname:\s*call-dot\b/i.test(body)) {
+    throw Error('转发正文包含宿主注入的 call-dot 技能全文；请只传用户原始输入，剥离宿主自动附加的 <skill> 定义块');
+  }
   if (!Array.isArray(attachments) || attachments.some(a => !a || !singleLine(a.name) ||
       (a.path !== undefined ? !singleLine(a.path) || a.url !== undefined :
         typeof a.url !== 'string' || !/^https?:\/\/[^\s]+$/.test(a.url))) || (!forward && attachments.length)) {

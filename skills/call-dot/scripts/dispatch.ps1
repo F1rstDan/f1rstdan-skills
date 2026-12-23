@@ -1,4 +1,4 @@
-# One authorized instruction per invocation. PowerShell 7+.
+﻿# One authorized instruction per invocation. PowerShell 7+.
 param(
   [Parameter(Mandatory)][string]$RequestFile,
   [switch]$Resume
@@ -32,15 +32,13 @@ try {
   $scriptUrl = ([uri]$script).AbsoluteUri
   $send = (!$Resume).ToString().ToLowerInvariant()
   $code = @"
-import {relay} from '$module';
+import {openDotPage,relay} from '$module';
 const {url,request}= $json;
 const space='$space';
 const exists=(await listTaskSpaces()).find(x=>x.name===space);
 if(exists && ['user','agentDelegatedToUser'].includes(exists.ownership)) throw Error('Check task space ownership');
 const task=exists?await useTaskSpace(space):await createTaskSpace(space);
-const p=task.page('p1');
-if(!exists) await p.goto(url);
-await p.waitForSelector('loc=role:textbox[name="消息"]');
+const {page:p}=await openDotPage(task,{url,timeout:30000});
 await p.waitForFunction(()=>!!document.querySelector('.message-body[data-message-id]'),undefined,{timeout:15000});
 const result=await relay(p,request,{url,send:$send,timeout:90000});
 console.log('DOT_RESULT_'+JSON.stringify(result));

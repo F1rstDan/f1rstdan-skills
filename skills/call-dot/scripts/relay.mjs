@@ -62,17 +62,22 @@ function readComposerState() {
     };
   }
   let root = ed.closest('form');
-  if (!root) {
+  if (!root || !root.querySelector?.('[data-composer-attachments]')) {
+    let sendRoot = root && root.querySelector?.('button[aria-label="发送"]') ? root : null;
+    let bothRoot = null;
     let p = ed;
-    for (let i = 0; i < 12 && p; i++) {
-      if (p.querySelector?.('button[aria-label="发送"], [data-composer-attachments]')) {
-        root = p;
+    for (let i = 0; i < 16 && p; i++) {
+      const hasSend = Boolean(p.querySelector?.('button[aria-label="发送"]'));
+      const hasAttach = Boolean(p.querySelector?.('[data-composer-attachments]'));
+      if (hasSend && !sendRoot) sendRoot = p;
+      if (hasSend && hasAttach) {
+        bothRoot = p;
         break;
       }
       p = p.parentElement;
     }
+    root = bothRoot || sendRoot || ed.closest('.composer-wrap') || document.body;
   }
-  root = root || document.body;
   const text = (ed.innerText || '').replaceAll('\r\n', '\n');
   const attachRow = root.querySelector('[data-composer-attachments]');
   const attachText = (attachRow?.innerText || '').trim();
@@ -114,7 +119,8 @@ function dispatchSyntheticPaste({chunk}) {
 
 // Runs inside the page; keep completely self-contained.
 function selectAllInEditor() {
-  const ed = document.querySelector('[contenteditable="true"]');
+  const active = document.activeElement?.closest?.('[contenteditable="true"]');
+  const ed = active || document.querySelector('[contenteditable="true"]');
   if (!ed) return false;
   ed.focus();
   const sel = window.getSelection();
@@ -131,17 +137,22 @@ function waitPasteProgress({expectedLen, baseAttachCount}) {
   const ed = active || document.querySelector('[contenteditable="true"]');
   if (!ed) return false;
   let root = ed.closest('form');
-  if (!root) {
+  if (!root || !root.querySelector?.('[data-composer-attachments]')) {
+    let sendRoot = root && root.querySelector?.('button[aria-label="发送"]') ? root : null;
+    let bothRoot = null;
     let p = ed;
-    for (let i = 0; i < 12 && p; i++) {
-      if (p.querySelector?.('button[aria-label="发送"], [data-composer-attachments]')) {
-        root = p;
+    for (let i = 0; i < 16 && p; i++) {
+      const hasSend = Boolean(p.querySelector?.('button[aria-label="发送"]'));
+      const hasAttach = Boolean(p.querySelector?.('[data-composer-attachments]'));
+      if (hasSend && !sendRoot) sendRoot = p;
+      if (hasSend && hasAttach) {
+        bothRoot = p;
         break;
       }
       p = p.parentElement;
     }
+    root = bothRoot || sendRoot || ed.closest('.composer-wrap') || document.body;
   }
-  root = root || document.body;
   const attachRow = root.querySelector('[data-composer-attachments]');
   const attachText = (attachRow?.innerText || '').trim();
   const removeCount = root.querySelectorAll('button[aria-label^="移除"]').length;
@@ -159,17 +170,22 @@ function waitSendReady({baseAttachCount}) {
   const ed = active || document.querySelector('[contenteditable="true"]');
   if (!ed) return false;
   let root = ed.closest('form');
-  if (!root) {
+  if (!root || !root.querySelector?.('[data-composer-attachments]')) {
+    let sendRoot = root && root.querySelector?.('button[aria-label="发送"]') ? root : null;
+    let bothRoot = null;
     let p = ed;
-    for (let i = 0; i < 12 && p; i++) {
-      if (p.querySelector?.('button[aria-label="发送"], [data-composer-attachments]')) {
-        root = p;
+    for (let i = 0; i < 16 && p; i++) {
+      const hasSend = Boolean(p.querySelector?.('button[aria-label="发送"]'));
+      const hasAttach = Boolean(p.querySelector?.('[data-composer-attachments]'));
+      if (hasSend && !sendRoot) sendRoot = p;
+      if (hasSend && hasAttach) {
+        bothRoot = p;
         break;
       }
       p = p.parentElement;
     }
+    root = bothRoot || sendRoot || ed.closest('.composer-wrap') || document.body;
   }
-  root = root || document.body;
   const attachRow = root.querySelector('[data-composer-attachments]');
   const attachText = (attachRow?.innerText || '').trim();
   const removeCount = root.querySelectorAll('button[aria-label^="移除"]').length;
@@ -188,17 +204,22 @@ function clickExtraRemoveButton({baseRemoveCount}) {
   const ed = active || document.querySelector('[contenteditable="true"]');
   if (!ed) return false;
   let root = ed.closest('form');
-  if (!root) {
+  if (!root || !root.querySelector?.('[data-composer-attachments]')) {
+    let sendRoot = root && root.querySelector?.('button[aria-label="发送"]') ? root : null;
+    let bothRoot = null;
     let p = ed;
-    for (let i = 0; i < 12 && p; i++) {
-      if (p.querySelector?.('button[aria-label="发送"], [data-composer-attachments]')) {
-        root = p;
+    for (let i = 0; i < 16 && p; i++) {
+      const hasSend = Boolean(p.querySelector?.('button[aria-label="发送"]'));
+      const hasAttach = Boolean(p.querySelector?.('[data-composer-attachments]'));
+      if (hasSend && !sendRoot) sendRoot = p;
+      if (hasSend && hasAttach) {
+        bothRoot = p;
         break;
       }
       p = p.parentElement;
     }
+    root = bothRoot || sendRoot || ed.closest('.composer-wrap') || document.body;
   }
-  root = root || document.body;
   const btns = [...root.querySelectorAll('button[aria-label^="移除"]')];
   if (btns.length <= baseRemoveCount) return false;
   btns[btns.length - 1].click();
@@ -222,14 +243,21 @@ async function cleanupCreatedDraft(page, {baseRemoveCount}) {
       const clicked = await page.evaluate(clickExtraRemoveButton, {baseRemoveCount});
       if (!clicked) break;
       await page.waitForFunction(targetCount => {
-        const ed = document.querySelector('[contenteditable="true"]');
+        const active = document.activeElement?.closest?.('[contenteditable="true"]');
+        const ed = active || document.querySelector('[contenteditable="true"]');
         let root = ed?.closest('form');
-        if (!root && ed) {
+        if (ed && (!root || !root.querySelector?.('[data-composer-attachments]'))) {
+          let sendRoot = root && root.querySelector?.('button[aria-label="发送"]') ? root : null;
+          let bothRoot = null;
           let p = ed;
-          for (let j = 0; j < 12 && p; j++) {
-            if (p.querySelector?.('button[aria-label="发送"], [data-composer-attachments]')) {root = p; break;}
+          for (let j = 0; j < 16 && p; j++) {
+            const hasSend = Boolean(p.querySelector?.('button[aria-label="发送"]'));
+            const hasAttach = Boolean(p.querySelector?.('[data-composer-attachments]'));
+            if (hasSend && !sendRoot) sendRoot = p;
+            if (hasSend && hasAttach) {bothRoot = p; break;}
             p = p.parentElement;
           }
+          root = bothRoot || sendRoot || ed.closest('.composer-wrap') || document.body;
         }
         return (root || document.body).querySelectorAll('button[aria-label^="移除"]').length < targetCount;
       }, before.removeCount, {timeout:3000}).catch(() => {});

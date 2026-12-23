@@ -273,6 +273,25 @@ async function cleanupCreatedDraft(page, {baseRemoveCount}) {
   return result;
 }
 
+export function pickChunkEnd(full, pos, chunkSize) {
+  let end = Math.min(pos + chunkSize, full.length);
+  if (end >= full.length) return full.length;
+  // Avoid splitting surrogate pairs or cutting right before/after a newline
+  // (ProseMirror adds a trailing '\n' when an intermediate chunk ends with '\n').
+  const isSafe = idx => {
+    if (idx <= pos || idx >= full.length) return false;
+    const prev = full.charCodeAt(idx - 1);
+    if (prev >= 0xD800 && prev <= 0xDBFF) return false;
+    return full[idx - 1] !== '\n' && full[idx] !== '\n';
+  };
+  let candidate = end;
+  while (candidate > pos + 1 && !isSafe(candidate)) candidate -= 1;
+  if (isSafe(candidate)) return candidate;
+  const code = full.charCodeAt(end - 1);
+  if (code >= 0xD800 && code <= 0xDBFF && end > pos + 1) end -= 1;
+  return end;
+}
+
 export async function chunkedSyntheticPaste(page, text, {
   chunkSize = DEFAULT_CHUNK_SIZE,
   baseAttachCount = 0,
@@ -283,9 +302,7 @@ export async function chunkedSyntheticPaste(page, text, {
   let pos = 0;
   let chunkIndex = 0;
   while (pos < full.length) {
-    let end = Math.min(pos + chunkSize, full.length);
-    const code = full.charCodeAt(end - 1);
-    if (code >= 0xD800 && code <= 0xDBFF && end > pos + 1) end -= 1;
+    const end = pickChunkEnd(full, pos, chunkSize);
     const chunk = full.slice(pos, end);
     const dispatch = await page.evaluate(dispatchSyntheticPaste, {chunk});
     if (!dispatch?.ok) {
